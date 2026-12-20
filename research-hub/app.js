@@ -27,7 +27,7 @@ function fail(e) { msg("Something went wrong: " + (e?.message || e)); console.er
 $("#authForm").addEventListener("submit", async e => {
   e.preventDefault(); msg("Signing in…");
   const { error } = await sb.auth.signInWithPassword({ email: $("#aEmail").value.trim(), password: $("#aPass").value });
-  msg(error ? (error.message.includes("confirm") ? "Please tap the link in your email first, then sign in." : error.message) : "");
+  msg(error ? (/confirm/i.test(error.message) ? "Please tap the link in your email first, then sign in." : /invalid login/i.test(error.message) ? "Wrong email or password. First time here? Tap \u201cCreate account\u201d below." : error.message) : "");
 });
 $("#aCreate").addEventListener("click", async () => {
   const email = $("#aEmail").value.trim(), password = $("#aPass").value;
