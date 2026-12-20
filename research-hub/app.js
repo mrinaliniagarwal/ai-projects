@@ -86,7 +86,7 @@ async function loadAll() {
     ]);
     papers = p; notes = n; ideas = i; inbox = b;
     if (s) cfg = { daily: s.daily || 2, monthly: s.monthly || 40, topics: s.topics?.length ? s.topics : DEF_TOPICS.slice() };
-    else await q(sb.from("rh_settings").insert({ user_id: user.id }));
+    else await q(sb.from("rh_settings").upsert({ user_id: user.id }));
     msg(""); renderTopicInputs(); fillSettings(); renderAll();
   } catch (e) { fail(e); }
 }
@@ -282,6 +282,6 @@ function fillSettings() { $("#sDaily").value = cfg.daily; $("#sMonthly").value =
 $("#setForm").addEventListener("submit", e => {
   e.preventDefault(); const topics = $("#sTopics").value.split(",").map(s => s.trim()).filter(Boolean);
   const row = { daily: Math.max(1, +$("#sDaily").value || 2), monthly: Math.max(1, +$("#sMonthly").value || 40), topics: topics.length ? topics : DEF_TOPICS.slice(), updated_at: new Date().toISOString() };
-  run(async () => { await q(sb.from("rh_settings").update(row).eq("user_id", user.id)); cfg = { ...cfg, ...row }; renderTopicInputs(); renderAll(); $("#setMsg").textContent = "Saved."; });
+  run(async () => { await q(sb.from("rh_settings").upsert({ user_id: user.id, ...row })); cfg = { ...cfg, ...row }; renderTopicInputs(); renderAll(); $("#setMsg").textContent = "Saved."; });
 });
 }
